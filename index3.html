@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tic Tac Toe · Task-03 · PRODIGY INFOTECH</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;
+    --card:#161b22;
+    --brand:#7f67ff;
+    --brand2:#00e5ff;
+    --win:#4df0c8;
+    --text:#f4f6fb;
+    --muted:#a3aabf;
+    --radius:14px;
+    --shadow:0 6px 16px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Poppins,sans-serif;
+    display:flex; flex-direction:column; align-items:center; min-height:100vh;
+    background:linear-gradient(135deg,var(--bg),#05070d);
+    color:var(--text);
+  }
+  header{text-align:center;padding:28px 16px 10px}
+  header h1{margin:0;font-size:2rem;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;color:transparent}
+  header p{margin:6px 0;color:var(--muted);font-weight:600;letter-spacing:.4px}
+  
+  .board{
+    display:grid; grid-template-columns:repeat(3,100px); gap:10px;
+    margin:30px auto; padding:18px; border-radius:var(--radius);
+    background:var(--card); box-shadow:var(--shadow);
+  }
+  .cell{
+    width:100px;height:100px;display:flex;align-items:center;justify-content:center;
+    font-size:2.5rem;font-weight:700;cursor:pointer;border-radius:10px;
+    background:#1c2233; color:var(--brand);
+    transition:transform .2s,background .3s;
+  }
+  .cell:hover{background:#232a40;transform:scale(1.05)}
+  .cell.taken{cursor:not-allowed;opacity:.9}
+  .cell.winner{background:var(--win)!important;color:#0d1117!important;transform:scale(1.1)}
+  
+  .status{text-align:center;font-weight:600;font-size:1.1rem;margin-bottom:12px}
+  
+  button{
+    border:0;padding:10px 20px;border-radius:var(--radius);
+    background:linear-gradient(90deg,var(--brand),var(--brand2));
+    color:#0d1117;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s;
+  }
+  button:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+  
+  footer{margin-top:auto;padding:20px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+  <header>
+    <h1>Tic Tac Toe Web App</h1>
+    <p>PRODIGY INFOTECH · Monoline Solution Icon · Task-03</p>
+  </header>
+
+  <div class="status" id="status">Player X's turn</div>
+  <div class="board" id="board">
+    <div class="cell" data-index="0"></div>
+    <div class="cell" data-index="1"></div>
+    <div class="cell" data-index="2"></div>
+    <div class="cell" data-index="3"></div>
+    <div class="cell" data-index="4"></div>
+    <div class="cell" data-index="5"></div>
+    <div class="cell" data-index="6"></div>
+    <div class="cell" data-index="7"></div>
+    <div class="cell" data-index="8"></div>
+  </div>
+  <button id="resetBtn">Restart Game</button>
+
+  <footer>© <span id="year"></span> PRODIGY INFOTECH · Task-03</footer>
+
+<script>
+  const cells=document.querySelectorAll(".cell");
+  const statusEl=document.getElementById("status");
+  const resetBtn=document.getElementById("resetBtn");
+  const yearEl=document.getElementById("year");
+
+  let board=["","","","","","","","",""];
+  let current="X",playing=true;
+
+  const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+  function handleClick(e){
+    const idx=e.target.dataset.index;
+    if(!playing||board[idx]!=="")return;
+    board[idx]=current;
+    e.target.textContent=current;
+    e.target.classList.add("taken");
+    if(checkWin()){
+      statusEl.textContent=`Player ${current} Wins 🎉`;
+      playing=false;
+    }else if(board.every(c=>c!=="")){
+      statusEl.textContent="It's a Draw 🤝";
+      playing=false;
+    }else{
+      current=current==="X"?"O":"X";
+      statusEl.textContent=`Player ${current}'s turn`;
+    }
+  }
+  function checkWin(){
+    for(const [a,b,c] of wins){
+      if(board[a]&&board[a]===board[b]&&board[a]===board[c]){
+        [a,b,c].forEach(i=>cells[i].classList.add("winner"));
+        return true;
+      }
+    }
+    return false;
+  }
+  function reset(){
+    board=["","","","","","","","",""];
+    current="X"; playing=true;
+    cells.forEach(cell=>{
+      cell.textContent=""; cell.className="cell";
+    });
+    statusEl.textContent="Player X's turn";
+  }
+
+  cells.forEach(c=>c.addEventListener("click",handleClick));
+  resetBtn.addEventListener("click",reset);
+  yearEl.textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
